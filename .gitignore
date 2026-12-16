@@ -1,0 +1,24 @@
+# Copyrighted source data and anything derived from it (see ADR 0001)
+# "data/*" (not "data/") so the .gitkeep can be un-ignored; git cannot
+# re-include a file whose parent directory is itself ignored.
+data/*
+!data/.gitkeep
+tests/fixtures/real/
+*.pdf
+
+# Local-only Claude Code instructions
+CLAUDE.local.md
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Secrets
+.env
