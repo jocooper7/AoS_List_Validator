@@ -56,20 +56,25 @@ ror_factions.csv: ror_id, faction
 ## Commands (Windows / PowerShell)
 ```powershell
 # Python env
-python -m venv .venv ; .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+python scripts\setup_env.py ; .\.venv\Scripts\Activate.ps1
+# manual equivalent: python -m venv .venv ; .\.venv\Scripts\Activate.ps1 ; pip install -e ".[dev]"
+# if Activate.ps1 is blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+# after any dependency change in pyproject.toml, rerun: pip install -e ".[dev]"
 
 # Tests
-pytest -m "not full_pdf"          # what CI runs
-pytest                            # everything, needs local PDF
+pytest -m "not full_pdf and not local_fixtures"   # what CI runs
+pytest                                            # everything, needs local PDF and real fixtures
 ruff check . ; ruff format --check .
 mypy src
 
 # Services
+# docker-compose.yml is added in the graph phase
 docker compose up -d neo4j
+# run inside the activated .venv; api/main.py is added in the API phase
 uvicorn aos_validator.api.main:app --reload
 
 # Front end
+# web/ is scaffolded in the front-end phase; npm ci needs package-lock.json
 cd web ; npm ci
 npm run dev ; npm run test ; npm run lint ; npx tsc --noEmit
 npx playwright test
