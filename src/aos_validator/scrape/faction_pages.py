@@ -42,6 +42,9 @@ _INTEGER = re.compile(r"^\d+$")
 # One base size: "32mm", "28.5mm", "120 × 92mm", optional model count "[3]".
 _BASE_ITEM = r"\d+(?:\.\d+)?(?:\s*[×x]\s*\d+(?:\.\d+)?)?\s*mm(?:\s*\[\d+\])?"
 _BASE_SIZE = re.compile(rf"^{_BASE_ITEM}(?:\s*(?:,|\bor\b)\s*{_BASE_ITEM})*$")
+# Free text with two bare integers in a row ("1 140" = unit size, points) is probably a table
+# row the table detector missed; it is reported as unclaimed instead of becoming a page note.
+_LOOKS_LIKE_ROW = re.compile(r"(?<![\d.-])\d+ \d+(?![\d.-])")
 _SOURCE_NAME = re.compile(r"^[^:]+:\s*(.+)$")  # "Battletome: Sylvaneth" -> "Sylvaneth"
 
 # Table kinds, keyed by the first header cell; header cells are matched without spaces/case.
@@ -354,7 +357,11 @@ def parse_page(layout: PageLayout) -> PageResult:
 
     for text in chrome.before_heading:
         page.unclaimed.append(f"text above the page title: {text}")
-    page.notes.extend(chrome.after_heading)
+    for text in chrome.after_heading:
+        if _LOOKS_LIKE_ROW.search(text):
+            page.unclaimed.append(f"free text looks like a table row (missed table?): {text}")
+        else:
+            page.notes.append(text)
     for table, kind, roles in kinds:
         if kind is None:
             for cells in table.rows:

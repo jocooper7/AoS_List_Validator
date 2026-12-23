@@ -1,11 +1,12 @@
 """Faction-page parsing on committed synthetic layouts (runs in CI, no PDF needed)."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from aos_validator.scrape.faction_pages import ScrapeOutput, scrape_layouts
-from aos_validator.scrape.layout import layouts_from_json
+from aos_validator.scrape.faction_pages import ScrapeOutput, parse_page, scrape_layouts
+from aos_validator.scrape.layout import TextLine, layouts_from_json
 from aos_validator.scrape.schema import ENHANCEMENTS, HEROES, PAGE_NOTES, UNITS, Row, validate_rows
 
 SYNTHETIC = Path(__file__).parents[1] / "fixtures" / "synthetic"
@@ -234,6 +235,16 @@ def test_rows_carry_page_and_data_version(out: ScrapeOutput) -> None:
 
 
 # --- problems are reported, never dropped ------------------------------------------------
+
+
+def test_free_text_that_looks_like_a_table_row_is_unclaimed_not_a_note() -> None:
+    # A row the table detector missed would land outside every table; it must not
+    # silently become a page note. "1 140" = unit size then points.
+    layout = layouts_from_json(SYNTHETIC / "faction_pages.json")[0]
+    lines = (*layout.lines, TextLine("Gloom Stalker 1 140 Any Infantry 40mm", 660, 668))
+    page = parse_page(replace(layout, lines=lines))
+    assert page.notes == [layout.lines[4].text.replace("\u2011", "-").replace("\u2019", "'")]
+    assert any("looks like a table row" in u and "Gloom Stalker" in u for u in page.unclaimed)
 
 
 def test_problem_page_does_not_crash_and_reports_everything(bad: ScrapeOutput) -> None:
