@@ -169,3 +169,13 @@ Every entry needs a test. Use invented names in examples that get committed; the
   (developer decision, 2026-12-22).
 - **Test:** `tests/scrape/test_faction_pages.py::test_legends_rows_and_enhancements_never_reach_the_output`
 - **Status:** covered
+
+### T-018: Base-size cells that are not just sizes
+- **Area:** scraper
+- **Seen in:** full PDF Stormcast p22 (`60 × 35mm. Champion is 40mm.`), Gloomspite p49-50
+  (`Use model`)
+- **Naive result:** reported as unclaimed text (strict base-size grammar).
+- **Expected:** recognized as base-size text and discarded; any other free text in that column
+  is still unclaimed.
+- **Test:** `tests/scrape/test_faction_pages.py::test_base_size_cell_recognition`
+- **Status:** covered

@@ -18,7 +18,7 @@
             ["HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
             ["Tide Caller", "1", "120", "Any Brine Court", "", "40mm"],
             ["Reef Warden", "1", "1OO", "Any Brine Court", "", "40mm"],
-            ["Kelp Seer", "1", "90", "Any Brine Court", "", "Use model"],
+            ["Kelp Seer", "1", "90", "Any Brine Court", "", "See warscroll"],
             ["", "", "", "Any Infantry", "", ""],
             ["", "", "", "", "", ""]
           ]

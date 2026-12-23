@@ -5,7 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from aos_validator.scrape.faction_pages import ScrapeOutput, parse_page, scrape_layouts
+from aos_validator.scrape.faction_pages import (
+    ScrapeOutput,
+    is_base_size,
+    parse_page,
+    scrape_layouts,
+)
 from aos_validator.scrape.layout import TextLine, layouts_from_json
 from aos_validator.scrape.schema import ENHANCEMENTS, HEROES, PAGE_NOTES, UNITS, Row, validate_rows
 
@@ -196,6 +201,28 @@ def test_multiline_base_size_is_discarded(out: ScrapeOutput) -> None:
         assert not any("mm" in str(v) and k != "notes" for k, v in r.items()), r
 
 
+@pytest.mark.parametrize(
+    ("cell", "recognized"),
+    [
+        ("32mm", True),
+        ("120 × 92mm", True),
+        ("40mm [1], 28.5mm [8]", True),
+        ("40mm [2], 32mm [3], 28.5mm [3] or 40mm [1], 32mm [4], 28.5mm [3]", True),
+        # T-018: forms found in the full PDF (Stormcast p22, Gloomspite p49-50)
+        ("60 × 35mm. Champion is 40mm.", True),
+        ("Use model", True),
+        ("use model", True),
+        # still rejected: these would hide real bleed-through
+        ("Any Infantry", False),
+        ("This unit is 40mm.", False),
+        ("Use model 40mm", False),
+        ("40mm. See errata", False),
+    ],
+)
+def test_base_size_cell_recognition(cell: str, recognized: bool) -> None:
+    assert is_base_size(cell) is recognized
+
+
 # --- enhancements ------------------------------------------------------------------------
 
 
@@ -261,7 +288,7 @@ def test_problem_page_does_not_crash_and_reports_everything(bad: ScrapeOutput) -
     text = "\n".join(page.unclaimed)
     assert "*see errata" in text  # text inside the table but outside every cell
     assert "1OO" in text  # points not an integer: row rejected, not guessed
-    assert "Use model" in text  # unrecognized base-size cell
+    assert "See warscroll" in text  # unrecognized base-size cell
     assert "Any Infantry" in text  # orphan cell with no unit name
     assert "WOUNDS" in text and "Coral Spear" in text  # unknown column and unknown table
     names = {r["name"] for r in bad.heroes}

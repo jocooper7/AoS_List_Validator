@@ -60,7 +60,12 @@ _DATE_LINE = re.compile(r"^([a-z]+) (\d{4})$")
 _INTEGER = re.compile(r"^\d+$")
 # One base size: "32mm", "28.5mm", "120 × 92mm", optional model count "[3]".
 _BASE_ITEM = r"\d+(?:\.\d+)?(?:\s*[×x]\s*\d+(?:\.\d+)?)?\s*mm(?:\s*\[\d+\])?"
-_BASE_SIZE = re.compile(rf"^{_BASE_ITEM}(?:\s*(?:,|\bor\b)\s*{_BASE_ITEM})*$")
+_BASE_LIST = rf"{_BASE_ITEM}(?:\s*(?:,|\bor\b)\s*{_BASE_ITEM})*"
+# Seen in the full PDF (trap T-018): "60 × 35mm. Champion is 40mm." and "Use model".
+_BASE_MODEL_NOTE = rf"\.\s*[A-Z][A-Za-z' -]* is {_BASE_ITEM}"
+_BASE_SIZE = re.compile(
+    rf"^(?:{_BASE_LIST}(?:{_BASE_MODEL_NOTE})*\.?|[Uu]se model)$",
+)
 # Free text with two bare integers in a row ("1 140" = unit size, points) is probably a table
 # row the table detector missed; it is reported as unclaimed instead of becoming a page note.
 _LOOKS_LIKE_ROW = re.compile(r"(?<![\d.-])\d+ \d+(?![\d.-])")
