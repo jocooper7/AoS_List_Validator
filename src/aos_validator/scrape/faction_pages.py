@@ -8,13 +8,28 @@ page's unclaimed list. Nothing is dropped silently.
 
 from __future__ import annotations
 
+import argparse
+import io
 import re
-from collections.abc import Iterable
+import sys
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from aos_validator.scrape.layout import PageLayout, TableBlock, TextLine
 from aos_validator.scrape.normalize import match_key, normalize_text, slug
-from aos_validator.scrape.schema import Row, make_enh_id, make_unit_id
+from aos_validator.scrape.schema import (
+    ENHANCEMENTS,
+    HEROES,
+    PAGE_NOTES,
+    UNITS,
+    Row,
+    make_enh_id,
+    make_unit_id,
+    read_csv,
+    validate_rows,
+    write_csv,
+)
 
 # Page types
 FACTION_UNITS = "faction_units"
@@ -490,3 +505,64 @@ def build_output(pages: list[PageResult]) -> ScrapeOutput:
 
 def scrape_layouts(layouts: Iterable[PageLayout]) -> ScrapeOutput:
     return build_output([parse_page(layout) for layout in layouts])
+
+
+# --- CLI ---------------------------------------------------------------------------------
+
+EXIT_CLEAN, EXIT_ATTENTION, EXIT_SCHEMA = 0, 1, 2
+
+
+def run(
+    layouts: Iterable[PageLayout],
+    out_dir: Path,
+    source: str,
+    report_path: Path | None = None,
+) -> tuple[str, int]:
+    """Scrape, validate all four outputs, write them (only if all are valid), report."""
+    from aos_validator.scrape.report import format_report  # report imports this module
+
+    out = scrape_layouts(layouts)
+    outputs = (
+        (HEROES, out.heroes),
+        (UNITS, out.units),
+        (ENHANCEMENTS, out.enhancements),
+        (PAGE_NOTES, out.page_notes),
+    )
+    errors = [e for schema, rows in outputs for e in validate_rows(schema, rows)]
+    written: dict[str, int] | None = None
+    if not errors:
+        written = {}
+        for schema, rows in outputs:
+            path = out_dir / schema.file_name
+            write_csv(schema, rows, path)
+            written[str(path)] = len(read_csv(schema, path))  # re-read: validates the file
+    report, clean = format_report(out, source, written=written, schema_errors=errors)
+    if report_path is not None:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(report, encoding="utf-8", newline="\n")
+    code = EXIT_SCHEMA if errors else EXIT_CLEAN if clean else EXIT_ATTENTION
+    return report, code
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m aos_validator.scrape.faction_pages",
+        description="Scrape Battle Profiles faction pages into heroes/units/enhancements CSVs.",
+    )
+    parser.add_argument("pdf", type=Path, help="Battle Profiles PDF (or a page extract)")
+    parser.add_argument("--out", type=Path, default=Path("data"), help="output folder")
+    parser.add_argument("--report", type=Path, help="also write the report here (UTF-8)")
+    args = parser.parse_args(argv)
+    if not args.pdf.is_file():
+        parser.error(f"PDF not found: {args.pdf}")
+    from aos_validator.scrape.pdf_extract import read_layouts
+
+    report, code = run(read_layouts(args.pdf), args.out, args.pdf.name, args.report)
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")  # Windows consoles may not be UTF-8
+    print(report, end="")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
