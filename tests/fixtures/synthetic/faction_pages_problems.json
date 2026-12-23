@@ -1,0 +1,60 @@
+{
+  "_comment": "Invented faction page where every problem must be reported as unclaimed text or a page problem, never dropped and never crashing the scraper.",
+  "pages": [
+    {
+      "index": 0,
+      "height": 841.89,
+      "lines": [
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "BRINE COURT", "top": 138, "bottom": 157},
+        {"text": "7", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 300,
+          "stray": ["*see errata"],
+          "rows": [
+            ["HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
+            ["Tide Caller", "1", "120", "Any Brine Court", "", "40mm"],
+            ["Reef Warden", "1", "1OO", "Any Brine Court", "", "40mm"],
+            ["Kelp Seer", "1", "90", "Any Brine Court", "", "Use model"],
+            ["", "", "", "Any Infantry", "", ""],
+            ["", "", "", "", "", ""]
+          ]
+        },
+        {
+          "top": 310, "bottom": 360,
+          "rows": [
+            ["UNITS", "UNIT SIZE", "POINTS", "RELEVANT KEYWORDS", "NOTES", "WOUNDS", "BASE SIZE"],
+            ["Brine Guard", "5", "110", "Infantry", "", "2", "32mm"]
+          ]
+        },
+        {
+          "top": 370, "bottom": 400,
+          "rows": [
+            ["WEAPONS", "RANGE"],
+            ["Coral Spear", "2\""]
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "height": 841.89,
+      "lines": [
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "BRINE COURT", "top": 138, "bottom": 157}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 200,
+          "rows": [
+            ["TYPE", "NAME", "POINTS", "NOTES"],
+            ["Heroic Trait", "Salt Blood", "0", "Battletome: Brine Court"]
+          ]
+        }
+      ]
+    }
+  ]
+}

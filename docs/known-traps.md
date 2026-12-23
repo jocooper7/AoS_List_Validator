@@ -115,3 +115,45 @@ Every entry needs a test. Use invented names in examples that get committed; the
 - **Expected:** `Thorn-Wardens`; other line breaks become one space.
 - **Test:** `tests/scrape/test_normalize.py::test_normalize_joins_hyphen_at_line_wrap_without_space`
 - **Status:** covered
+
+### T-013: Multi-line base-size cell
+- **Area:** scraper
+- **Seen in:** Sylvaneth p24 (The Twistweald), DoK p8 (Khainite Shadowstalkers)
+- **Input:** a base-size cell spanning 7 lines (`40mm [2], 32mm [3], 28.5mm [3] or 40mm [1], ...`)
+- **Naive result:** with line-based extraction the extra lines become orphan rows or bleed
+  into keywords/notes.
+- **Expected:** the BASE SIZE column is recognized by its header and discarded; a cell that does
+  not look like a base size is reported as unclaimed.
+- **Test:** `tests/scrape/test_faction_pages.py::test_multiline_base_size_is_discarded`,
+  `tests/scrape/test_faction_pages_real.py::test_twistweald_base_size_discarded`
+- **Status:** covered
+
+### T-014: Scourge of Aqshy prefix on its own line or mid-line
+- **Area:** scraper
+- **Seen in:** DoK p8 (`Scourge of Aqshy\nMelusai Ironscale`), Sylvaneth p24
+  (`Scourge of Aqshy Kurnoth\nHunters with Greatswords`)
+- **Naive result:** prefix kept in the name, or the name split in the wrong place.
+- **Expected:** join the wrapped cell first, then strip the prefix: variant `scourge-of-aqshy`,
+  clean name.
+- **Test:** `tests/scrape/test_faction_pages.py::test_scourge_variant_unit_with_prefix_on_wrapped_line`
+- **Status:** covered
+
+### T-015: Faction heading printed in capitals
+- **Area:** scraper
+- **Seen in:** every faction page (`DAUGHTERS OF KHAINE`); the RoR page prints `Flesh-eater Courts`
+- **Naive result:** title-casing gives `Flesh-Eater Courts`, which no list uses.
+- **Expected:** display case comes from a matching `Battletome: <name>` source; otherwise the
+  heading is kept as printed and a warning is reported (ADR 0002).
+- **Test:** `tests/scrape/test_faction_pages.py::test_army_display_case_comes_from_battletome_source`,
+  `::test_army_without_battletome_source_keeps_heading_and_warns`
+- **Status:** covered
+
+### T-016: Same unit name in several armies
+- **Area:** scraper / validator
+- **Seen in:** Nagash, Supreme Lord of the Undead; Kragnos, the End of Empires (full PDF)
+- **Naive result:** keyed by name, so one army's points overwrite the other's.
+- **Expected:** identity is `unit_id` (army + name + variant); the duplicate-name report lists
+  every cross-army name and warns on any not in the allowlist.
+- **Test:** `tests/scrape/test_schema.py::test_same_hero_name_in_two_armies_gives_two_ids_and_validates`,
+  `tests/scrape/test_faction_pages.py::test_same_hero_in_two_armies_gives_two_rows`
+- **Status:** covered

@@ -1,0 +1,139 @@
+{
+  "_comment": "Invented factions and units with the same layout as the Battle Profiles faction pages. Real names appear only for the two allowlisted cross-army heroes; their points are invented.",
+  "pages": [
+    {
+      "index": 0,
+      "height": 841.89,
+      "lines": [
+        {"text": "\u00ae", "top": 28, "bottom": 34},
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "GLOOMWOOD WARDENS", "top": 138, "bottom": 157},
+        {"text": "Mossbound Shrines are now Faction Terrain that can be set up by Thorn\u2011Mothers\u2019 kin.", "top": 645, "bottom": 654},
+        {"text": "3", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 300,
+          "rows": [
+            ["HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
+            ["\u0007Thorn-Mother, Voice of Bark", "1", "300", "Moss Guardian (required),\n0-1 Grove Warden,\nAny Gloomwood Wardens", "", "60mm"],
+            ["Moss Guardian", "1", "0", "None", "This unit can only be taken in\nThorn\u2011Mother\u2019s regiment.", "100mm"],
+            ["Bark Sentry", "1", "100", "Any non-Monster", "This Hero can join an eligible\nregiment as a Grove Warden.", "40mm"],
+            ["Nagash, Supreme Lord of the Undead", "1", "800", "Any Gloomwood Wardens", "", "130mm"],
+            ["Wandering\nHermit", "1", "90", "Any Infantry", "", "32mm"]
+          ]
+        },
+        {
+          "top": 313, "bottom": 357,
+          "rows": [
+            ["HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
+            ["\u0007Scourge of Aqshy\nBark Sentry", "1", "120", "Any non-Monster", "This Hero can join an eligible\nregiment as a Grove Warden.\nThis unit is legal for Matched\nPlay for battles fought using the\nGeneral\u2019s Handbook 2026-27\nbattlepack.", "40mm"]
+          ]
+        },
+        {
+          "top": 376, "bottom": 568,
+          "rows": [
+            ["UNITS", "UNIT SIZE", "POINTS", "RELEVANT KEYWORDS", "NOTES", "BASE SIZE"],
+            ["Rootlings", "10", "100", "Infantry", "", "32mm"],
+            ["Thornback Riders\nwith Bramblelances", "3", "210", "Wildkin, Cavalry", "", "60 \u00d7 35mm"],
+            ["The Mossbound", "8", "160", "Wildkin, Infantry", "", "40mm [2],\n32mm [3],\n28.5mm [3]\nor\n40mm [1],\n32mm [4],\n28.5mm [3]"],
+            ["Gloom Hags", "5", "150", "Wildkin, Infantry", "This unit will move to\nWarhammer Legends on\n1 June 2027.", "25mm"]
+          ]
+        },
+        {
+          "top": 581, "bottom": 625,
+          "rows": [
+            ["UNITS", "UNIT SIZE", "POINTS", "RELEVANT KEYWORDS", "NOTES", "BASE SIZE"],
+            ["\u0007Scourge of Aqshy Thornback\nRiders with Bramblelances", "3", "220", "Wildkin, Cavalry", "This unit is legal for Matched\nPlay for battles fought using the\nGeneral\u2019s Handbook 2026-27\nbattlepack.", "60 \u00d7 35mm"]
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "height": 841.89,
+      "lines": [
+        {"text": "\u00ae", "top": 28, "bottom": 34},
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "GLOOMWOOD WARDENS", "top": 138, "bottom": 157},
+        {"text": "4", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 300,
+          "rows": [
+            ["TYPE", "NAME", "POINTS", "NOTES"],
+            ["Battle Formation", "Rootbound Host", "0", "Battletome: Gloomwood Wardens"],
+            ["Battle Formation", "Thorn Vanguard", "20", "Battletome: Gloomwood Wardens"],
+            ["Heroic Trait", "Mossheart", "0", "Battletome: Gloomwood Wardens"],
+            ["Heroic Trait", "Mossheart", "0", "Scourge of Aqshy"],
+            ["Artefact of Power", "Bark\u2011Crown of the Elder\u2019s Grove", "10", "Battletome: Gloomwood Wardens"],
+            ["Prayer Lore", "Lore of the Moss\u2010song", "0", "Battletome: Gloomwood Wardens"],
+            ["Boon of Loam", "Deep Roots", "10", "Scourge of Aqshy"]
+          ]
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "height": 841.89,
+      "lines": [
+        {"text": "\u00ae", "top": 28, "bottom": 34},
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "ASHEN HOST", "top": 138, "bottom": 157},
+        {"text": "5", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 250,
+          "rows": [
+            ["HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
+            ["Nagash, Supreme Lord of the Undead", "1", "850", "Any Ashen Host", "", "130mm"],
+            ["Wandering Hermit", "1", "95", "Any Ashen Host", "", "32mm"]
+          ]
+        },
+        {
+          "top": 260, "bottom": 300,
+          "rows": [
+            ["UNITS", "UNIT SIZE", "POINTS", "RELEVANT KEYWORDS", "NOTES", "BASE SIZE"],
+            ["Cinder Wraiths", "10", "120", "", "", "25mm"]
+          ]
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "height": 841.89,
+      "lines": [
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "CONTENTS", "top": 138, "bottom": 157},
+        {"text": "Gloomwood Wardens .......... 3", "top": 200, "bottom": 210}
+      ],
+      "tables": []
+    },
+    {
+      "index": 4,
+      "height": 841.89,
+      "lines": [
+        {"text": "\u00ae", "top": 28, "bottom": 34},
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "REGIMENTS OF RENOWN", "top": 138, "bottom": 157},
+        {"text": "UNIT SUMMARY POINTS NOTES", "top": 172, "bottom": 180},
+        {"text": "6", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 185, "bottom": 230,
+          "rows": [
+            ["Grove Wanderers", "\u2022 1 Bark Sentry", "200", "This Regiment of Renown can be included in the following factions:\nAshen Host."]
+          ]
+        }
+      ]
+    }
+  ]
+}
