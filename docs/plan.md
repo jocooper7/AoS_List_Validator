@@ -35,3 +35,4 @@ Fill in as phases complete: date, commit range, test counts, ADRs written, surpr
 | Phase | Done | Tests | ADRs | Tag | Notes |
 |------:|------|-------|------|-----|-------|
 | 0 | 2026-12-15 | 2 pass / 0 skip | 0001 | `phase-0` | [phase-0.md](phase-notes/phase-0.md) |
+| 1a | in progress | 91 pass / 1 deselected (full_pdf) | 0002, 0003 | | [phase-1.md](phase-notes/phase-1.md); waiting on full-PDF report |

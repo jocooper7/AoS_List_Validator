@@ -82,7 +82,7 @@ def make_unit_id(army: str, name: str, variant: str) -> str:
 
 
 def make_enh_id(army: str, enhancement_type: str, name: str, source: str) -> str:
-    """One slug per uniqueness field (army, type, name, source); see ADR 0002."""
+    """One slug per uniqueness field (army, type, name, source); see ADR 0003."""
     return "--".join(slug(part) for part in (army, enhancement_type, name, source))
 
 
