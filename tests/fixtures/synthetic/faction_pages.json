@@ -134,6 +134,34 @@
           ]
         }
       ]
+    },
+    {
+      "index": 5,
+      "height": 841.89,
+      "lines": [
+        {"text": "\u00ae", "top": 28, "bottom": 34},
+        {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
+        {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
+        {"text": "WARHAMMER LEGENDS \u2013 ORDER", "top": 138, "bottom": 157},
+        {"text": "7", "top": 811, "bottom": 820}
+      ],
+      "tables": [
+        {
+          "top": 165, "bottom": 200,
+          "rows": [
+            ["GLOOMWOOD WARDENS"],
+            ["LEGENDS HEROES", "UNIT SIZE", "POINTS", "REGIMENT OPTIONS", "NOTES", "BASE SIZE"],
+            ["Old Bark Sentry", "1", "90", "Any Gloomwood Wardens", "", "40mm"]
+          ]
+        },
+        {
+          "top": 210, "bottom": 240,
+          "rows": [
+            ["TYPE", "NAME", "POINTS", "NOTES"],
+            ["Heroic Trait", "Forgotten Root", "0", "Battletome: Gloomwood Wardens"]
+          ]
+        }
+      ]
     }
   ]
 }

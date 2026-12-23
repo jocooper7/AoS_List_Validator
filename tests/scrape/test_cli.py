@@ -65,7 +65,8 @@ def test_run_writes_all_csvs_that_read_back_valid(tmp_path: Path) -> None:
 def test_report_contents(tmp_path: Path) -> None:
     report, _ = run(synthetic_layouts(), tmp_path, source="synthetic.json")
     for expected in (
-        "page types: faction_enhancements=1, faction_units=2, regiments_of_renown=1, unknown=1",
+        "page types: faction_enhancements=1, faction_units=2, regiments_of_renown=1, unknown=1, "
+        "warhammer_legends=1",
         "unclassified pages: pdf 4",
         "unclaimed lines: 0",
         "page notes: 1",

@@ -157,3 +157,15 @@ Every entry needs a test. Use invented names in examples that get committed; the
 - **Test:** `tests/scrape/test_schema.py::test_same_hero_name_in_two_armies_gives_two_ids_and_validates`,
   `tests/scrape/test_faction_pages.py::test_same_hero_in_two_armies_gives_two_rows`
 - **Status:** covered
+
+### T-017: Warhammer Legends pages look like faction pages
+- **Area:** scraper
+- **Seen in:** full PDF pdf 65-75 (`WARHAMMER LEGENDS - ORDER`, `- CHAOS`, ...)
+- **Input:** same title/date/heading layout; tables headed `LEGENDS HEROES` / `LEGENDS UNITS`
+  and ordinary `TYPE | NAME | POINTS | NOTES` enhancement tables
+- **Naive result:** enhancement tables scraped under an army called `WARHAMMER LEGENDS - CHAOS`;
+  hero/unit tables reported as unclaimed.
+- **Expected:** heading-based page type `warhammer_legends`; retired data, nothing scraped
+  (developer decision, 2026-12-22).
+- **Test:** `tests/scrape/test_faction_pages.py::test_legends_rows_and_enhancements_never_reach_the_output`
+- **Status:** covered

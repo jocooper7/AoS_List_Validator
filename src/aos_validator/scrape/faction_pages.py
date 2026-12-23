@@ -36,11 +36,14 @@ FACTION_UNITS = "faction_units"
 FACTION_ENHANCEMENTS = "faction_enhancements"
 FACTION_MIXED = "faction_mixed"
 REGIMENTS_OF_RENOWN = "regiments_of_renown"
+WARHAMMER_LEGENDS = "warhammer_legends"
 UNKNOWN = "unknown"
 FACTION_TYPES = frozenset({FACTION_UNITS, FACTION_ENHANCEMENTS, FACTION_MIXED})
 
 PAGE_TITLE = "battle profiles"
 RENOWN_HEADING = "regiments of renown"
+# Warhammer Legends pages hold retired units and are not tracked (developer, 2026-12-22).
+LEGENDS_HEADING_PREFIX = "warhammer legends"
 VARIANT_PREFIXES = ("Scourge of Aqshy",)
 IGNORED_SYMBOLS = frozenset({"®", "©", "™"})
 FOOTER_ZONE = 0.9  # lines below this fraction of the page height are footer candidates
@@ -350,6 +353,10 @@ def parse_page(layout: PageLayout) -> PageResult:
     if chrome.heading is not None and match_key(chrome.heading) == RENOWN_HEADING:
         page.page_type = REGIMENTS_OF_RENOWN
         page.reason = "Regiments of Renown: scraped in a later phase"
+        return page
+    if chrome.heading is not None and match_key(chrome.heading).startswith(LEGENDS_HEADING_PREFIX):
+        page.page_type = WARHAMMER_LEGENDS
+        page.reason = "Warhammer Legends: retired units, not scraped"
         return page
 
     kinds = [(t, *_table_kind(t)) for t in layout.tables]

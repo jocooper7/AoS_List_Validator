@@ -43,6 +43,7 @@ def test_page_types_are_classified_from_headings(out: ScrapeOutput) -> None:
         "faction_units",
         "unknown",
         "regiments_of_renown",
+        "warhammer_legends",
     ]
 
 
@@ -51,15 +52,23 @@ def test_heading_page_number_and_data_version(out: ScrapeOutput) -> None:
     assert first.heading == "GLOOMWOOD WARDENS"
     assert first.page_number == 3
     assert first.data_version == "2026-11"
-    assert [p.page_number for p in out.pages] == [3, 4, 5, None, 6]
+    assert [p.page_number for p in out.pages] == [3, 4, 5, None, 6, 7]
 
 
-def test_unknown_and_renown_pages_are_reported_not_scraped(out: ScrapeOutput) -> None:
+def test_unknown_renown_and_legends_pages_are_reported_not_scraped(out: ScrapeOutput) -> None:
     for page in out.pages[3:]:
         assert page.heroes == page.units == page.enhancements == []
-        assert page.unclaimed == []
+        assert page.unclaimed == [] and page.notes == []
     assert "CONTENTS" in out.pages[3].reason
     assert "later phase" in out.pages[4].reason
+    assert "retired" in out.pages[5].reason
+
+
+def test_legends_rows_and_enhancements_never_reach_the_output(out: ScrapeOutput) -> None:
+    rows = out.heroes + out.units + out.enhancements
+    assert not any(r["name"] in ("Old Bark Sentry", "Forgotten Root") for r in rows)
+    assert not any("LEGENDS" in str(r["army"]) for r in rows)
+    assert not any("LEGENDS" in w for w in out.warnings)
 
 
 # --- counts and clean-page invariants ---------------------------------------------------
