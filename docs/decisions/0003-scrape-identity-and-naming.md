@@ -14,8 +14,11 @@ unreadable rows open.
 - **Army display name.** Faction headings are printed in capitals (`DAUGHTERS OF KHAINE`).
   Title-casing would give wrong names (`Flesh-Eater Courts`; the PDF prints `Flesh-eater Courts`).
   The display case comes from an enhancement source `<prefix>: <name>` (e.g.
-  `Battletome: Daughters of Khaine`) whose name casefold-matches the heading. With no match, the
-  heading is kept as printed and the report raises a warning. Slugs and match keys are the same
+  `Battletome: Daughters of Khaine`) whose name casefold-matches the heading. Armies that share
+  a battletome are listed in `config/army_names.json` with a citation (Ironjawz and Kruleboyz
+  both cite `Battletome: Orruk Warclans`); the configured name is used only if that source
+  appears on the army's own pages. Otherwise the heading is kept as printed and the report
+  raises a warning. Slugs and match keys are the same
   either way, so unit_ids do not change if a name is fixed later.
 - **data_version** comes from the page's date line (`NOVEMBER 2026` -> `2026-11`), not a constant.
 - **Nothing is guessed.** A row with a non-integer unit size or points, a cell with no name, an

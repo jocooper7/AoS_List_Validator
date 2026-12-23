@@ -16,6 +16,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from aos_validator.scrape.army_names import SharedBattletome, load_shared_battletomes
 from aos_validator.scrape.layout import PageLayout, TableBlock, TextLine
 from aos_validator.scrape.normalize import match_key, normalize_text, slug
 from aos_validator.scrape.schema import (
@@ -421,17 +422,25 @@ def _withhold_rows(page: PageResult) -> None:
 # --- all pages -> rows -------------------------------------------------------------------
 
 
-def resolve_army_names(pages: Iterable[PageResult]) -> tuple[dict[str, str], list[str]]:
+def resolve_army_names(
+    pages: Iterable[PageResult], shared: Sequence[SharedBattletome] = ()
+) -> tuple[dict[str, str], list[str]]:
     """Map each faction heading to its display name.
 
-    Headings are printed in capitals. The display case is taken from an enhancement source
-    such as "Battletome: Daughters of Khaine" whose name matches the heading (casefolded).
-    Without one, the heading is kept as printed and a warning is returned (no guessing).
+    Headings are printed in capitals. The display case is taken from, in order:
+    1. an enhancement source such as "Battletome: Daughters of Khaine" whose name matches
+       the heading (casefolded);
+    2. a shared-battletome entry (config/army_names.json) naming the army, provided that
+       entry's source appears on this army's own pages.
+    Otherwise the heading is kept as printed and a warning is returned (no guessing).
     """
     pages = list(pages)
     candidates: dict[str, str] = {}
+    sources_by_heading: dict[str, set[str]] = {}
     for page in pages:
         for enh in page.enhancements:
+            if page.heading is not None:
+                sources_by_heading.setdefault(page.heading, set()).add(match_key(enh.source))
             match = _SOURCE_NAME.match(enh.source)
             if match:
                 candidates.setdefault(match_key(match.group(1)), normalize_text(match.group(1)))
@@ -443,18 +452,41 @@ def resolve_army_names(pages: Iterable[PageResult]) -> tuple[dict[str, str], lis
             continue
         display = candidates.get(match_key(heading))
         if display is None:
-            display = heading
-            warnings.append(
-                f"army {heading!r}: no 'Battletome: <name>' source matches the heading; "
-                "using the heading as printed"
-            )
+            display, warning = _shared_name(heading, sources_by_heading.get(heading, set()), shared)
+            if warning:
+                warnings.append(warning)
         names[heading] = display
     return names, warnings
 
 
-def build_output(pages: list[PageResult]) -> ScrapeOutput:
+def _shared_name(
+    heading: str, sources: set[str], shared: Sequence[SharedBattletome]
+) -> tuple[str, str | None]:
+    key = match_key(heading)
+    for entry in shared:
+        for army in entry.armies:
+            if match_key(army) != key:
+                continue
+            if match_key(entry.source) in sources:
+                return army, None
+            return heading, (
+                f"army {heading!r}: config/army_names.json says it cites {entry.source!r}, "
+                "but no enhancement on its pages does; using the heading as printed"
+            )
+    return heading, (
+        f"army {heading!r}: no 'Battletome: <name>' source matches the heading and "
+        "config/army_names.json has no entry; using the heading as printed"
+    )
+
+
+def build_output(
+    pages: list[PageResult], shared: Sequence[SharedBattletome] | None = None
+) -> ScrapeOutput:
+    """shared=None loads config/army_names.json; pass [] to use no config."""
+    if shared is None:
+        shared = load_shared_battletomes()
     out = ScrapeOutput(pages=pages)
-    out.army_names, out.warnings = resolve_army_names(pages)
+    out.army_names, out.warnings = resolve_army_names(pages, shared)
     versions = {p.data_version for p in pages if p.page_type in FACTION_TYPES and p.data_version}
     if len(versions) > 1:
         out.warnings.append(f"pages disagree on the data version: {sorted(versions)}")
@@ -510,8 +542,10 @@ def build_output(pages: list[PageResult]) -> ScrapeOutput:
     return out
 
 
-def scrape_layouts(layouts: Iterable[PageLayout]) -> ScrapeOutput:
-    return build_output([parse_page(layout) for layout in layouts])
+def scrape_layouts(
+    layouts: Iterable[PageLayout], shared: Sequence[SharedBattletome] | None = None
+) -> ScrapeOutput:
+    return build_output([parse_page(layout) for layout in layouts], shared)
 
 
 # --- CLI ---------------------------------------------------------------------------------

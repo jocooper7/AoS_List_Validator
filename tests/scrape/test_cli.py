@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from aos_validator.scrape.faction_pages import main, run, scrape_layouts
+from aos_validator.scrape.faction_pages import ScrapeOutput, main, run, scrape_layouts
 from aos_validator.scrape.layout import layouts_from_json
 from aos_validator.scrape.pdf_extract import read_layouts
 from aos_validator.scrape.report import EXPECTED_CROSS_ARMY_NAMES, duplicate_names
@@ -127,10 +127,23 @@ def test_cli_on_dok_pages_writes_page_note(tmp_path: Path) -> None:
     assert [(n["page"], n["army"]) for n in notes] == [(8, "Daughters of Khaine")]
 
 
-@pytest.mark.full_pdf
-def test_allowlisted_heroes_appear_in_at_least_two_armies() -> None:
+@pytest.fixture(scope="module")
+def full_out() -> ScrapeOutput:
     path = Path(os.environ.get("AOS_FULL_PDF", REAL / "full_data.pdf"))
-    out = scrape_layouts(read_layouts(path))
-    for name in (NAGASH, KRAGNOS):
-        armies = {r["army"] for r in out.heroes if r["name"] == name}
+    return scrape_layouts(read_layouts(path))
+
+
+@pytest.mark.full_pdf
+def test_allowlisted_heroes_appear_in_at_least_two_armies(full_out: ScrapeOutput) -> None:
+    for name in sorted(EXPECTED_CROSS_ARMY_NAMES):
+        armies = {r["army"] for r in full_out.heroes if r["name"] == name}
         assert len(armies) >= 2, f"{name}: {sorted(map(str, armies))}"
+
+
+@pytest.mark.full_pdf
+def test_full_pdf_army_names_resolve_without_warnings(full_out: ScrapeOutput) -> None:
+    armies = {str(r["army"]) for r in full_out.heroes + full_out.units + full_out.enhancements}
+    assert {"Ironjawz", "Kruleboyz"} <= armies
+    assert not any(a.isupper() for a in armies), sorted(armies)
+    assert full_out.warnings == []
+    assert not any(p.page_type == "warhammer_legends" and p.enhancements for p in full_out.pages)
