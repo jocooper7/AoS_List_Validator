@@ -22,5 +22,8 @@
   print no number.
 - Unit names in lists can differ from the PDF (e.g. "Kurnoth Scythes" vs "Greatscythes"). errors suggest closest match.
 - Duplicate unit lines are separate entries; never merge them in the parser.
-- Fixtures: tests/fixtures/lists/ holds 4 sample lists (2 old-data DoK/Sylvaneth, Sylvaneth v24,
+- Fixtures: tests/fixtures/real/Sample_Lists.txt holds 4 sample lists (2 old-data DoK/Sylvaneth, Sylvaneth v24,
   Fyreslayers app). Fyreslayers needs the full PDF, so its test is marked full_pdf and skipped in CI.
+- Warhammer Legends pages/information in full_data.pdf consist of retired information and do not need to be scraped or saved. 
+- Factions "Ironjawz" and "Kruleboyz" share the "Orruk Warclans" battletome.
+- Universal Lores are open to every faction and not tied to any specific faction. 
