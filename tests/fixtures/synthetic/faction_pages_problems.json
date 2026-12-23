@@ -8,6 +8,7 @@
         {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
         {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
         {"text": "BRINE COURT", "top": 138, "bottom": 157},
+        {"text": "UNIVERSAL TIDE CHARMS", "top": 450, "bottom": 460},
         {"text": "7", "top": 811, "bottom": 820}
       ],
       "tables": [
@@ -35,6 +36,20 @@
           "rows": [
             ["WEAPONS", "RANGE"],
             ["Coral Spear", "2\""]
+          ]
+        },
+        {
+          "top": 410, "bottom": 440,
+          "rows": [
+            ["NAME", "POINTS", "NOTES"],
+            ["Untitled Lore", "10", ""]
+          ]
+        },
+        {
+          "top": 465, "bottom": 490,
+          "rows": [
+            ["NAME", "POINTS", "NOTES"],
+            ["Pearl Charm", "5", ""]
           ]
         }
       ]

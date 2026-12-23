@@ -20,6 +20,13 @@ unreadable rows open.
   appears on the army's own pages. Otherwise the heading is kept as printed and the report
   raises a warning. Slugs and match keys are the same
   either way, so unit_ids do not change if a name is fixed later.
+- **Universal enhancements.** A `NAME | POINTS | NOTES` table under a known title line
+  (`UNIVERSAL MANIFESTATION LORES`, printed after the Sons of Behemat enhancements, p58) can be
+  taken by any faction (developer, 2026-12-22). Its rows go to `enhancements.csv` with
+  `army = Universal`, `enhancement_type = Manifestation Lore`, `source = Universal Manifestation
+  Lores`, never the page's faction. Title -> (type, source) is an explicit map in
+  `faction_pages.UNIVERSAL_TITLES`; an unknown title or a missing one leaves the table unclaimed.
+  The validator (phase 7) must treat army `Universal` as available to every faction.
 - **data_version** comes from the page's date line (`NOVEMBER 2026` -> `2026-11`), not a constant.
 - **Nothing is guessed.** A row with a non-integer unit size or points, a cell with no name, an
   unknown column, an unrecognized base-size cell, or text in a table but in no cell is listed

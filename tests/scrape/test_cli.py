@@ -56,7 +56,7 @@ def test_run_writes_all_csvs_that_read_back_valid(tmp_path: Path) -> None:
     heroes = read_csv(HEROES, tmp_path / "heroes.csv")
     assert len(heroes) == 8
     assert len(read_csv(UNITS, tmp_path / "units.csv")) == 6
-    assert len(read_csv(ENHANCEMENTS, tmp_path / "enhancements.csv")) == 7
+    assert len(read_csv(ENHANCEMENTS, tmp_path / "enhancements.csv")) == 9  # 7 + 2 universal
     notes = read_csv(PAGE_NOTES, tmp_path / "page_notes.csv")
     assert [(n["page"], n["army"]) for n in notes] == [(3, "Gloomwood Wardens")]
     assert any(h["name"] == NAGASH for h in heroes)
@@ -74,6 +74,7 @@ def test_report_contents(tmp_path: Path) -> None:
         "page notes: 1",
         "Gloomwood Wardens: heroes 6, units 5, enhancements 7",
         "ASHEN HOST: heroes 2, units 1, enhancements 0",
+        "Universal: heroes 0, units 0, enhancements 2",
         f"ok       {NAGASH}: ASHEN HOST, Gloomwood Wardens",
         "WARNING  Wandering Hermit: ASHEN HOST, Gloomwood Wardens",
         f"allowlisted name not found in 2+ armies: {KRAGNOS}",
@@ -149,3 +150,26 @@ def test_full_pdf_army_names_resolve_without_warnings(full_out: ScrapeOutput) ->
     assert not any(a.isupper() for a in armies), sorted(armies)
     assert full_out.warnings == []
     assert not any(p.page_type == "warhammer_legends" and p.enhancements for p in full_out.pages)
+
+
+@pytest.mark.full_pdf
+def test_full_pdf_universal_manifestation_lores(full_out: ScrapeOutput) -> None:
+    universal = [r for r in full_out.enhancements if r["army"] == "Universal"]
+    assert {(r["name"], r["points"]) for r in universal} == {
+        ("Krondspine Incarnate", 0),
+        ("Forbidden Power", 20),
+        ("Morbid Conjuration", 20),
+        ("Aetherwrought Machineries", 0),
+        ("Primal Energy", 10),
+        ("Twilit Sorceries", 0),
+    }
+    assert {r["enhancement_type"] for r in universal} == {"Manifestation Lore"}
+    behemat = {r["name"] for r in full_out.enhancements if r["army"] == "Sons of Behemat"}
+    assert not behemat & {r["name"] for r in universal}
+    assert not any("UNIVERSAL" in str(n["text"]).upper() for n in full_out.page_notes)
+
+
+@pytest.mark.full_pdf
+def test_full_pdf_has_no_unclaimed_text(full_out: ScrapeOutput) -> None:
+    unclaimed = [(p.pdf_page, u) for p in full_out.pages for u in p.unclaimed]
+    assert unclaimed == []

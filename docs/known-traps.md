@@ -179,3 +179,15 @@ Every entry needs a test. Use invented names in examples that get committed; the
   is still unclaimed.
 - **Test:** `tests/scrape/test_faction_pages.py::test_base_size_cell_recognition`
 - **Status:** covered
+
+### T-019: Universal table printed on a faction's page
+- **Area:** scraper
+- **Seen in:** full PDF p58: `UNIVERSAL MANIFESTATION LORES` line and a `NAME | POINTS | NOTES`
+  table (no TYPE column, empty notes) below the Sons of Behemat enhancements
+- **Naive result:** title saved as a Sons of Behemat page note, rows tagged Sons of Behemat or
+  left unclaimed.
+- **Expected:** army `Universal`, type and source from the title map (ADR 0003); the title line
+  is used up by the table; untitled or unknown-title tables stay unclaimed.
+- **Test:** `tests/scrape/test_faction_pages.py::test_universal_lores_are_not_tagged_with_the_pages_faction`,
+  `::test_name_points_table_without_a_known_universal_title_is_unclaimed`
+- **Status:** covered

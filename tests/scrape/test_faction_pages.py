@@ -251,6 +251,45 @@ def test_same_enhancement_name_with_two_sources_gives_two_ids(out: ScrapeOutput)
     }
 
 
+def test_universal_lores_are_not_tagged_with_the_pages_faction(out: ScrapeOutput) -> None:
+    # Universal Manifestation Lores sit on a faction's enhancement page but any faction
+    # may take them (developer, 2026-12-22): army "Universal", never the page's faction.
+    universal = [r for r in out.enhancements if r["army"] == "Universal"]
+    assert [(r["name"], r["points"]) for r in universal] == [
+        ("Spore Tempest", 0),
+        ("Glimmering Wisps", 20),
+    ]
+    for row in universal:
+        assert row["enhancement_type"] == "Manifestation Lore"
+        assert row["source"] == "Universal Manifestation Lores"
+        assert row["page"] == 4
+    assert by_id(
+        out.enhancements,
+        "universal--manifestation-lore--spore-tempest--universal-manifestation-lores",
+    )
+    gloom_names = {r["name"] for r in army_rows(out.enhancements, GLOOM)}
+    assert "Spore Tempest" not in gloom_names
+
+
+def test_universal_title_line_is_consumed_not_a_page_note(out: ScrapeOutput) -> None:
+    assert not any("UNIVERSAL" in str(n["text"]).upper() for n in out.page_notes)
+    assert out.pages[1].unclaimed == []
+
+
+def test_universal_army_needs_no_heading_or_battletome(out: ScrapeOutput) -> None:
+    assert "Universal" not in out.army_names.values()
+    assert not any("Universal" in w for w in out.warnings)
+
+
+def test_name_points_table_without_a_known_universal_title_is_unclaimed(
+    bad: ScrapeOutput,
+) -> None:
+    text = "\n".join(bad.pages[0].unclaimed)
+    assert "Untitled Lore" in text  # no title line above it
+    assert "Pearl Charm" in text and "UNIVERSAL TIDE CHARMS" in text  # title not in the map
+    assert not any(r["army"] == "Universal" for r in bad.enhancements)
+
+
 # --- page notes --------------------------------------------------------------------------
 
 

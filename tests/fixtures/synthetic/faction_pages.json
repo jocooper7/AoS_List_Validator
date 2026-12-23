@@ -58,6 +58,7 @@
         {"text": "BATTLE PROFILES", "top": 86, "bottom": 111},
         {"text": "NOVEMBER 2026", "top": 114, "bottom": 129},
         {"text": "GLOOMWOOD WARDENS", "top": 138, "bottom": 157},
+        {"text": "UNIVERSAL MANIFESTATION LORES", "top": 318, "bottom": 328},
         {"text": "4", "top": 811, "bottom": 820}
       ],
       "tables": [
@@ -72,6 +73,14 @@
             ["Artefact of Power", "Bark\u2011Crown of the Elder\u2019s Grove", "10", "Battletome: Gloomwood Wardens"],
             ["Prayer Lore", "Lore of the Moss\u2010song", "0", "Battletome: Gloomwood Wardens"],
             ["Boon of Loam", "Deep Roots", "10", "Scourge of Aqshy"]
+          ]
+        },
+        {
+          "top": 332, "bottom": 370,
+          "rows": [
+            ["NAME", "POINTS", "NOTES"],
+            ["Spore Tempest", "0", ""],
+            ["Glimmering Wisps", "20", ""]
           ]
         }
       ]

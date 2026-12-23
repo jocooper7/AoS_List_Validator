@@ -76,7 +76,21 @@ HEROES_TABLE = "heroes"
 UNITS_TABLE = "units"
 ENHANCEMENTS_TABLE = "enhancements"
 BASE_SIZE = "base_size"  # column role that is recognized and discarded
-_TABLE_KIND = {"heroes": HEROES_TABLE, "units": UNITS_TABLE, "type": ENHANCEMENTS_TABLE}
+UNIVERSAL_TABLE = "universal"  # NAME | POINTS | NOTES, under a "UNIVERSAL ..." title line
+_TABLE_KIND = {
+    "heroes": HEROES_TABLE,
+    "units": UNITS_TABLE,
+    "type": ENHANCEMENTS_TABLE,
+    "name": UNIVERSAL_TABLE,
+}
+
+# Universal enhancements can be taken by any faction, so they are not tagged with the faction
+# whose page they are printed on (developer decision, 2026-12-22; full PDF p58).
+# Title line (match key) -> (enhancement_type, source). Unknown titles stay unclaimed.
+UNIVERSAL_ARMY = "Universal"
+UNIVERSAL_TITLES = {
+    "universal manifestation lores": ("Manifestation Lore", "Universal Manifestation Lores"),
+}
 _COLUMN_ROLES: dict[str, dict[str, str]] = {
     HEROES_TABLE: {
         "heroes": "name",
@@ -95,11 +109,13 @@ _COLUMN_ROLES: dict[str, dict[str, str]] = {
         "basesize": BASE_SIZE,
     },
     ENHANCEMENTS_TABLE: {"type": "type", "name": "name", "points": "points", "notes": "source"},
+    UNIVERSAL_TABLE: {"name": "name", "points": "points", "notes": "notes"},
 }
 _REQUIRED_ROLES = {
     HEROES_TABLE: frozenset({"name", "unit_size", "points", "regiment_options"}),
     UNITS_TABLE: frozenset({"name", "unit_size", "points"}),
     ENHANCEMENTS_TABLE: frozenset({"type", "name", "points", "source"}),
+    UNIVERSAL_TABLE: frozenset({"name", "points"}),
 }
 _INT_ROLES = ("unit_size", "points")
 
@@ -143,6 +159,7 @@ class PageResult:
     heroes: list[HeroRecord] = field(default_factory=list)
     units: list[UnitRecord] = field(default_factory=list)
     enhancements: list[EnhancementRecord] = field(default_factory=list)
+    universal: list[EnhancementRecord] = field(default_factory=list)  # army UNIVERSAL_ARMY
     notes: list[str] = field(default_factory=list)
     unclaimed: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
@@ -213,7 +230,8 @@ class _Chrome:
     heading: str | None = None
     page_number: int | None = None
     before_heading: list[str] = field(default_factory=list)  # unexpected header-zone text
-    after_heading: list[str] = field(default_factory=list)  # free text: page notes
+    # free text below the heading (normalized): page notes or table titles
+    after_heading: list[TextLine] = field(default_factory=list)
 
 
 def _read_chrome(layout: PageLayout) -> _Chrome:
@@ -227,7 +245,7 @@ def _read_chrome(layout: PageLayout) -> _Chrome:
         if not text or line is footer or text in IGNORED_SYMBOLS:
             continue
         if chrome.heading is not None:
-            chrome.after_heading.append(text)
+            chrome.after_heading.append(TextLine(text, line.top, line.bottom))
         elif not chrome.has_title and match_key(text) == PAGE_TITLE:
             chrome.has_title = True
         elif chrome.has_title and chrome.data_version is None and data_version_from(text):
@@ -265,7 +283,19 @@ def _table_kind(table: TableBlock) -> tuple[str | None, list[str | None]]:
     return kind, roles
 
 
-def _parse_table(table: TableBlock, kind: str, roles: list[str | None], page: PageResult) -> None:
+def _title_above(table: TableBlock, lines: Sequence[TextLine]) -> TextLine | None:
+    """The free-text line closest above the table, if any."""
+    above = [ln for ln in lines if ln.bottom <= table.top + 1]
+    return max(above, key=lambda ln: ln.top) if above else None
+
+
+def _parse_table(
+    table: TableBlock,
+    kind: str,
+    roles: list[str | None],
+    page: PageResult,
+    universal: tuple[str, str] | None = None,
+) -> None:
     header = table.rows[0]
     header_keys = [_header_key(c) for c in header]
     for col, role in enumerate(roles):
@@ -301,6 +331,14 @@ def _parse_table(table: TableBlock, kind: str, roles: list[str | None], page: Pa
         if bad:
             page.unclaimed.append(
                 f"{kind} row rejected, {', '.join(bad)} not an integer: {_row_text(cells)}"
+            )
+            continue
+        if universal is not None:
+            enhancement_type, source = universal
+            if values.get("notes"):
+                page.unclaimed.append(f"universal row has unexpected notes: {_row_text(cells)}")
+            page.universal.append(
+                EnhancementRecord(enhancement_type, values["name"], int(values["points"]), source)
             )
             continue
         _add_record(kind, values, page)
@@ -365,8 +403,23 @@ def parse_page(layout: PageLayout) -> PageResult:
         page.reason = "Warhammer Legends: retired units, not scraped"
         return page
 
-    kinds = [(t, *_table_kind(t)) for t in layout.tables]
-    known = {kind for _, kind, _ in kinds if kind}
+    # Universal tables are recognized only under a known title line, which they then use up.
+    kinds: list[tuple[TableBlock, str | None, list[str | None], tuple[str, str] | None]] = []
+    titled: dict[int, str] = {}  # table position -> title text, for unclaimed messages
+    used_lines: set[int] = set()
+    for position, table in enumerate(layout.tables):
+        kind, roles = _table_kind(table)
+        universal = None
+        if kind == UNIVERSAL_TABLE:
+            title = _title_above(table, chrome.after_heading)
+            if title is not None:
+                used_lines.add(id(title))
+                titled[position] = title.text
+                universal = UNIVERSAL_TITLES.get(match_key(title.text))
+            if universal is None:
+                kind, roles = None, []
+        kinds.append((table, kind, roles, universal))
+    known = {kind for _, kind, _, _ in kinds if kind}
     if not known:
         headers = [_row_text(t.rows[0]) for t in layout.tables if t.rows]
         page.reason = f"heading {chrome.heading!r} has no Heroes, Units or Enhancements table" + (
@@ -374,7 +427,7 @@ def parse_page(layout: PageLayout) -> PageResult:
         )
         return page
     has_units = bool(known & {HEROES_TABLE, UNITS_TABLE})
-    has_enh = ENHANCEMENTS_TABLE in known
+    has_enh = bool(known & {ENHANCEMENTS_TABLE, UNIVERSAL_TABLE})
     page.page_type = (
         FACTION_MIXED
         if has_units and has_enh
@@ -385,19 +438,24 @@ def parse_page(layout: PageLayout) -> PageResult:
 
     for text in chrome.before_heading:
         page.unclaimed.append(f"text above the page title: {text}")
-    for text in chrome.after_heading:
-        if _LOOKS_LIKE_ROW.search(text):
-            page.unclaimed.append(f"free text looks like a table row (missed table?): {text}")
+    for line in chrome.after_heading:
+        if id(line) in used_lines:
+            continue  # title of a universal table
+        if _LOOKS_LIKE_ROW.search(line.text):
+            page.unclaimed.append(f"free text looks like a table row (missed table?): {line.text}")
         else:
-            page.notes.append(text)
-    for table, kind, roles in kinds:
+            page.notes.append(line.text)
+    for position, (table, kind, roles, universal) in enumerate(kinds):
         if kind is None:
+            label = "unrecognized table"
+            if position in titled:
+                label += f" (title {titled[position]!r})"
             for cells in table.rows:
-                page.unclaimed.append(f"unrecognized table: {_row_text(cells)}")
+                page.unclaimed.append(f"{label}: {_row_text(cells)}")
             for stray in table.stray:
-                page.unclaimed.append(f"unrecognized table: {stray}")
+                page.unclaimed.append(f"{label}: {stray}")
         else:
-            _parse_table(table, kind, roles, page)
+            _parse_table(table, kind, roles, page, universal)
 
     if chrome.heading is None:
         page.problems.append("no faction heading below the page title")
@@ -416,12 +474,14 @@ def _withhold_rows(page: PageResult) -> None:
         *page.heroes,
         *page.units,
         *page.enhancements,
+        *page.universal,
     ]
     for record in records:
         page.unclaimed.append(f"row withheld because the page has problems: {record.name}")
     for note in page.notes:
         page.unclaimed.append(f"note withheld because the page has problems: {note}")
     page.heroes, page.units, page.enhancements, page.notes = [], [], [], []
+    page.universal = []
 
 
 # --- all pages -> rows -------------------------------------------------------------------
@@ -530,10 +590,12 @@ def build_output(
             }
             out.units.append(row)
             page_rows.append(row)
-        for enh in page.enhancements:
+        tagged = [(army, e) for e in page.enhancements]
+        tagged += [(UNIVERSAL_ARMY, e) for e in page.universal]
+        for enh_army, enh in tagged:
             row = {
-                "enh_id": make_enh_id(army, enh.enhancement_type, enh.name, enh.source),
-                "army": army,
+                "enh_id": make_enh_id(enh_army, enh.enhancement_type, enh.name, enh.source),
+                "army": enh_army,
                 "enhancement_type": enh.enhancement_type,
                 "name": enh.name,
                 "points": enh.points,
