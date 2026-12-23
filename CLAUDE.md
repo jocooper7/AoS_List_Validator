@@ -32,16 +32,19 @@ PDF: "Battle Profiles", release November 2026 (data_version "2026-11"), ~80 page
 Per faction: Heroes table, Units table, Enhancements table; plus a global Regiments of
 Renown page. Variant tables prefixed "Scourge of Aqshy" repeat a Hero/Unit with different
 points and a "legal under General's Handbook 2026-27" note.
-Fixtures: tests/fixtures/pdf/ holds 5 sample pages (Daughters of Khaine p8-9,
-Sylvaneth p24-25, Regiments of Renown p59). Full PDF is local only, never committed.
+- Fixtures: tests/fixtures/real/ (gitignored, local only) holds the sample PDF pages (Daughters of
+  Khaine p8-9, Sylvaneth p24-25, Regiments of Renown p59) and the real list exports.
+  tests/fixtures/synthetic/ (committed) holds hand-made inputs for CI. Tests needing real files use
+  the `real_pdf` marker and skip with a clear reason when files are absent. data/ is scraper
+  output only, never an input location. Never commit third-party PDFs or data derived from them.
 
 ## Normalization rules
 Replace U+2010/2011/2013 with "-", U+2019 with "'", collapse whitespace, strip, keep display
 case. Matching keys are casefolded (the PDF says "Spirit-song", lists say "Spirit-Song").
 
 ## CSV schema (UTF-8, comma-delimited, pipe "|" inside multi-value cells)
-heroes.csv: unit_id, army, name, variant, unit_size, points, regiment_options_raw, notes, base_size_raw, page, data_version
-units.csv:  unit_id, army, name, variant, unit_size, points, keywords, notes, base_size_raw, page, data_version
+heroes.csv: unit_id, army, name, variant, unit_size, points, regiment_options_raw, notes, page, data_version
+units.csv:  unit_id, army, name, variant, unit_size, points, keywords, notes, page, data_version
 enhancements.csv: enh_id, army, enhancement_type, name, points, source, page, data_version
 regiments_of_renown.csv: ror_id, name, points, page, data_version
 ror_units.csv: ror_id, line_order, unit_name, unit_size, quantity   (repeated lines -> quantity)
@@ -51,6 +54,11 @@ ror_factions.csv: ror_id, faction
 - Heroes have NO keywords (column intentionally absent). Regiment options stay raw text in CSV.
 - Hand-maintained, never overwritten by a scrape: unit_attributes.csv (army, name, unique,
   warmaster, extra_keywords).
+- Base sizes are intentionally not captured anywhere.
+- name never contains the army. Some names appear in several armies with different points
+  (Nagash, Supreme Lord of the Undead; Kragnos, the End of Empires). Identity = unit_id
+  (army + name + variant). Names contain commas: always use a CSV library, never string splits.
+- unit_attributes.csv uses separate army and name columns (not a faction suffix on the name).
 
 
 ## Commands (Windows / PowerShell)
@@ -83,7 +91,7 @@ npx playwright test
 ## Repo layout
 ```
 src/aos_validator/
-  scrape/        PDF -> CSV
+  scrape/        PDF scrapers (faction_pages.py, later regiments_of_renown.py)
   regiment/      regiment-option parser (pure functions)
   graph/         Neo4j loader and queries
   listparse/     army-list text parser
@@ -91,14 +99,16 @@ src/aos_validator/
   api/           FastAPI
   chatbot/       tool-calling bot
 config/          versioned rules, each entry with a source citation
-data/            gitignored: PDF, generated CSVs
+data/            gitignored: scraper output only
 tests/
   fixtures/synthetic/   committed, invented data
   fixtures/real/        gitignored
-web/             React + Vite
+web/             TypeScript app (later), React + Vite
 docs/
   plan.md  domain.md  open-questions.md  known-traps.md  decisions/
 ```
+If a task prompt names a path that conflicts with this section, follow this section and
+mention the conflict in your report.
 
 ## Definition of done (every step)
 1. Failing test written first, then implementation.
