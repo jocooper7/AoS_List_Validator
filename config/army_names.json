@@ -1,0 +1,11 @@
+{
+  "data_version": "2026-11",
+  "_doc": "Armies whose enhancements cite a battletome named after a different (shared) book. Used only to give the army its display name; see ADR 0003 and src/aos_validator/scrape/army_names.py.",
+  "shared_battletomes": [
+    {
+      "source": "Battletome: Orruk Warclans",
+      "armies": ["Ironjawz", "Kruleboyz"],
+      "citation": "Battle Profiles, November 2026: Ironjawz enhancements (p52) and Kruleboyz enhancements (p54) cite 'Battletome: Orruk Warclans'; headings print IRONJAWZ / KRULEBOYZ. Display names confirmed by the developer, 2026-12-22 (also printed in 'Ironjawz Brawl' p52, 'Kruleboyz Klaw' p54)."
+    }
+  ]
+}

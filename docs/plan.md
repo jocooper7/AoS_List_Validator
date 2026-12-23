@@ -21,7 +21,7 @@ A phase is not done until its **gate** passes and the Definition of Done in `CLA
 ## Cross-cutting notes
 
 - **Fixtures and CI.** Real PDF pages and derived CSVs are gitignored. Any test that needs them is
-  marked `full_pdf` (or `local_fixtures`) and skipped in CI. CI must also run against small
+  marked `real_pdf("<file>")` or `full_pdf` and skipped in CI. CI must also run against small
   **synthetic fixtures** (invented units, same structure) so the pipeline is still tested in public.
 - **Phase 6 note.** Four sample lists exist, covering three formats (Sigdex v21 glued, Sigdex v24, WH app).
 - **Phase 7 depends on the Open Questions** in `docs/open-questions.md` (General's Handbook rules).
@@ -35,3 +35,4 @@ Fill in as phases complete: date, commit range, test counts, ADRs written, surpr
 | Phase | Done | Tests | ADRs | Tag | Notes |
 |------:|------|-------|------|-----|-------|
 | 0 | 2026-12-15 | 2 pass / 0 skip | 0001 | `phase-0` | [phase-0.md](phase-notes/phase-0.md) |
+| 1a | 2026-12-22 | 113 pass / 0 fail (+4 full_pdf pass locally) | 0002, 0003 | | [phase-1.md](phase-notes/phase-1.md); full PDF CLEAN |
