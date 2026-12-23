@@ -1,6 +1,6 @@
 # Phase 1a: Scraper, faction pages
 
-- **Status:** full-PDF run done (2026-12-22); all findings fixed; waiting on the rerun
+- **Status:** done 2026-12-22. Gate passed: full-PDF rerun `STATUS: CLEAN`, `full_pdf` 4 passed
 - **Branch:** `phase-1/scraper`
 - **Tests:** 113 passed, 0 failed, 4 deselected (`full_pdf`) locally with the real sample pages.
   In CI the 16 `real_pdf` tests skip (files absent). First full-PDF run: `full_pdf` 1 passed.
@@ -16,6 +16,16 @@
 - 132 unclaimed lines: ~120 Legends pages, 3 base-size cells, 7 universal lores table.
 - Warnings: IRONJAWZ, KRULEBOYZ (cite "Battletome: Orruk Warclans"), 5 Legends headings.
 - Unexpected duplicates: Gaunt Summoner, Gaunt Summoner on Disc of Tzeentch.
+
+## Full-PDF rerun after fixes (gate)
+- Page types: faction_units 31, faction_mixed 12, faction_enhancements 13,
+  regiments_of_renown 6, warhammer_legends 11, unknown 2 (cover, contents).
+- 0 unclaimed lines, 0 page problems, 0 warnings, 10 page notes.
+- 25 factions + Universal: 407 heroes, 382 units, 504 enhancements (537 - 39 Legends + 6
+  universal lores).
+- Cross-army names, all allowlisted: Gaunt Summoner, Gaunt Summoner on Disc of Tzeentch,
+  Kragnos (5 armies), Nagash (4 armies).
+- `pytest -m full_pdf`: 4 passed.
 
 ## Developer decisions (2026-12-22)
 - Warhammer Legends pages hold retired data: not tracked, not scraped (T-017).
