@@ -26,4 +26,4 @@
   Fyreslayers app). Fyreslayers needs the full PDF, so its test is marked full_pdf and skipped in CI.
 - Warhammer Legends pages/information in full_data.pdf consist of retired information and do not need to be scraped or saved. 
 - Factions "Ironjawz" and "Kruleboyz" share the "Orruk Warclans" battletome.
-- Universal Lores are open to every faction and not tied to any specific faction. 
+- Universal Manifestation Lores are open to every faction and not tied to any specific faction. 
