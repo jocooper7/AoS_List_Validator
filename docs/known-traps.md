@@ -97,3 +97,21 @@ Every entry needs a test. Use invented names in examples that get committed; the
 - **Expected:** Report "enhancement not in data", never guess its type or cost.
 - **Test:** `tests/validate/test_traps.py::test_unknown_enhancement`
 - **Status:** needs-decision (see open questions)
+
+### T-011: Control characters inside PDF cells
+- **Area:** scraper
+- **Seen in:** DoK p8 and Sylvaneth p24 name cells (e.g. `Hag Queen on Cauldron of Blood`, `Treelord`)
+- **Input:** `"\x07Hag Queen on Cauldron of Blood"` (U+0007 BEL from pdfplumber)
+- **Naive result:** Invisible character in the name, so slugs and lookups differ from the list.
+- **Expected:** Control characters become spaces before whitespace is collapsed.
+- **Test:** `tests/scrape/test_normalize.py::test_normalize_strips_control_characters`
+- **Status:** covered
+
+### T-012: Hyphenated word wrapped at the hyphen
+- **Area:** scraper
+- **Seen in:** not yet seen in the samples; guards the wrap-joining rule
+- **Input:** `"Thorn-\nWardens"`
+- **Naive result:** `Thorn- Wardens` (space inserted when joining wrapped lines).
+- **Expected:** `Thorn-Wardens`; other line breaks become one space.
+- **Test:** `tests/scrape/test_normalize.py::test_normalize_joins_hyphen_at_line_wrap_without_space`
+- **Status:** covered
