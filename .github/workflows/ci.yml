@@ -29,4 +29,4 @@ jobs:
       - name: mypy
         run: mypy src
       - name: pytest
-        run: pytest -m "not full_pdf and not local_fixtures"
+        run: pytest -m "not full_pdf"

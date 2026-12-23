@@ -33,10 +33,8 @@ aos_validator = ["py.typed"]
 testpaths = ["tests"]
 # importlib mode: test files in different folders may share a basename (test_traps.py)
 addopts = ["--strict-markers", "-ra", "--import-mode=importlib"]
-# real_pdf and full_pdf are registered in tests/conftest.py, which also skips them when absent
-markers = [
-    "local_fixtures: needs gitignored real fixtures in tests/fixtures/real/ (local only, deselected in CI)",
-]
+# Markers real_pdf and full_pdf are registered in tests/conftest.py, which skips them when
+# their PDF is absent.
 
 [tool.ruff]
 target-version = "py313"

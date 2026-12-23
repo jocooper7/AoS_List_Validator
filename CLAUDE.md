@@ -70,8 +70,8 @@ python scripts\setup_env.py ; .\.venv\Scripts\Activate.ps1
 # after any dependency change in pyproject.toml, rerun: pip install -e ".[dev]"
 
 # Tests
-pytest -m "not full_pdf and not local_fixtures"   # what CI runs
-pytest                                            # everything, needs local PDF and real fixtures
+pytest -m "not full_pdf"   # what CI runs (real_pdf tests skip themselves when files are absent)
+pytest                     # everything, needs the full PDF and real fixtures locally
 ruff check . ; ruff format --check .
 mypy src
 
