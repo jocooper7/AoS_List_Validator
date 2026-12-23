@@ -29,7 +29,8 @@ unreadable rows open.
   error nothing is written (exit 2). Exit 1 means the CSVs were written but the report needs
   attention (unclaimed text, page problems, warnings, unexpected duplicate names).
 - **Duplicate names** are checked across heroes and units, casefolded. Allowlist: Nagash,
-  Supreme Lord of the Undead; Kragnos, the End of Empires (from the phase 1 task). The allowlist
+  Supreme Lord of the Undead; Kragnos, the End of Empires (from the phase 1 task); Gaunt
+  Summoner and Gaunt Summoner on Disc of Tzeentch (developer, 2026-12-22). The allowlist
   is a scraper QA constant, not a game rule, so it lives in code (`scrape/report.py`), not
   `config/`.
 

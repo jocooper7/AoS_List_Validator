@@ -26,8 +26,10 @@ def synthetic_layouts(name: str = "faction_pages.json"):  # type: ignore[no-unty
 # --- duplicate-name report ---------------------------------------------------------------
 
 
-def test_allowlist_is_exactly_the_two_known_heroes() -> None:
-    assert EXPECTED_CROSS_ARMY_NAMES == frozenset({NAGASH, KRAGNOS})
+def test_allowlist_is_exactly_the_known_cross_army_heroes() -> None:
+    assert EXPECTED_CROSS_ARMY_NAMES == frozenset(
+        {NAGASH, KRAGNOS, "Gaunt Summoner", "Gaunt Summoner on Disc of Tzeentch"}
+    )
 
 
 def test_duplicate_name_report() -> None:

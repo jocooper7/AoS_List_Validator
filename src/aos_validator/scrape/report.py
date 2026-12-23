@@ -10,9 +10,16 @@ from aos_validator.scrape.faction_pages import FACTION_TYPES, ScrapeOutput
 from aos_validator.scrape.normalize import match_key
 from aos_validator.scrape.schema import Row
 
-# Names expected in more than one army, each army with its own points (task spec, phase 1).
+# Names expected in more than one army, each army with its own points.
+# Nagash, Kragnos: phase 1 task spec. Gaunt Summoner (both profiles): developer, 2026-12-22,
+# after the full-PDF run found them in Disciples of Tzeentch and Slaves to Darkness.
 EXPECTED_CROSS_ARMY_NAMES = frozenset(
-    {"Nagash, Supreme Lord of the Undead", "Kragnos, the End of Empires"}
+    {
+        "Nagash, Supreme Lord of the Undead",
+        "Kragnos, the End of Empires",
+        "Gaunt Summoner",
+        "Gaunt Summoner on Disc of Tzeentch",
+    }
 )
 _EXPECTED_KEYS = {match_key(n) for n in EXPECTED_CROSS_ARMY_NAMES}
 _MAX_TEXT = 100
